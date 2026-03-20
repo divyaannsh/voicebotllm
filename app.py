@@ -33,11 +33,11 @@ groq_client  = Groq(api_key=GROQ_API_KEY) if GROQ_API_KEY else None
 # ── HELPERS ──────────────────────────────────────────────────────────────────
 
 def load_documents(files):
-    """Load PDFs and TXT files, chunk them, build FAISS index."""
+    """Load PDFs and TXT files, chunk them, build FAISS index and switch tabs."""
     global vector_store, qa_chain
 
     if not files:
-        return "❌ Please upload at least one document."
+        return "❌ Please upload at least one document.", gr.Tabs(selected=0)
 
     all_docs = []
     for file in files:
@@ -66,7 +66,8 @@ def load_documents(files):
         return_source_documents=False,
     )
 
-    return f"✅ Indexed {len(chunks)} chunks from {len(files)} file(s). Ready to answer!"
+    status_msg = f"✅ Indexed {len(chunks)} chunks from {len(files)} file(s). Ready to answer!"
+    return status_msg, gr.Tabs(selected=1)
 
 
 def transcribe_audio(audio_path: str) -> str:
@@ -93,14 +94,14 @@ def text_to_speech(text: str) -> str:
 def answer_from_text(question: str):
     """Answer a typed question using the RAG chain."""
     if not qa_chain:
-        return "⚠️ No documents loaded. Please upload and index documents first.", None
+        return "", "⚠️ No documents loaded. Please upload and index documents first.", None
     if not question.strip():
-        return "⚠️ Please type or speak a question.", None
+        return "", "⚠️ Please type or speak a question.", None
 
     response = qa_chain.invoke(question)
     answer = response["result"]
     audio  = text_to_speech(answer)
-    return answer, audio
+    return "", answer, audio
 
 
 def answer_from_voice(audio_path):
@@ -114,7 +115,7 @@ def answer_from_voice(audio_path):
     if not question:
         return "", "⚠️ Could not transcribe audio.", None
 
-    answer, audio = answer_from_text(question)
+    _, answer, audio = answer_from_text(question)
     return question, answer, audio
 
 
@@ -139,7 +140,7 @@ with gr.Blocks(title="RAG Voice Bot | AI Document Assistant") as demo:
 
         with gr.Tabs() as tabs:
             # Tab 1: Knowledge Base
-            with gr.TabItem("📁 Step 1: Build Knowledge Base"):
+            with gr.TabItem("📁 Step 1: Build Knowledge Base", id=0):
                 with gr.Group(elem_classes="section-card"):
                     gr.Markdown("### 📄 Upload Documents\nUpload your PDF or Text files to create a searchable index.")
                     file_upload = gr.File(
@@ -151,10 +152,10 @@ with gr.Blocks(title="RAG Voice Bot | AI Document Assistant") as demo:
                     index_btn = gr.Button("📥 Process & Index Documents", variant="primary", size="lg")
                     index_status = gr.Markdown(value="*Awaiting documents...*", elem_classes="status-msg")
                     
-                    index_btn.click(load_documents, inputs=file_upload, outputs=index_status)
+                    index_btn.click(load_documents, inputs=file_upload, outputs=[index_status, tabs])
 
             # Tab 2: Chat
-            with gr.TabItem("💬 Step 2: Ask Questions"):
+            with gr.TabItem("💬 Step 2: Ask Questions", id=1):
                 with gr.Group(elem_classes="section-card"):
                     with gr.Row():
                         with gr.Column(scale=1):
@@ -189,7 +190,7 @@ with gr.Blocks(title="RAG Voice Bot | AI Document Assistant") as demo:
                     text_btn.click(
                         answer_from_text, 
                         inputs=text_input, 
-                        outputs=[answer_output, audio_output]
+                        outputs=[transcribed_q, answer_output, audio_output]
                     )
                     voice_btn.click(
                         answer_from_voice, 
