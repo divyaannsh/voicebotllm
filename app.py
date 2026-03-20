@@ -13,6 +13,9 @@ from groq import Groq
 
 # Load environment variables from .env file
 load_dotenv()
+
+# Disable Hugging Face tokenizers parallelism warning
+os.environ["TOKENIZERS_PARALLELISM"] = "false"
 from langchain_community.document_loaders import PyPDFLoader, TextLoader
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_community.vectorstores import FAISS
