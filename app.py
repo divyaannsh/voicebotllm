@@ -6,9 +6,13 @@ Author: Divyansh Srivastava
 
 import os
 import tempfile
+from dotenv import load_dotenv
 import gradio as gr
 from gtts import gTTS
 from groq import Groq
+
+# Load environment variables from .env file
+load_dotenv()
 from langchain_community.document_loaders import PyPDFLoader, TextLoader
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_community.vectorstores import FAISS
