@@ -175,7 +175,8 @@ with gr.Blocks(title="RAG Voice Bot | AI Document Assistant") as demo:
                             voice_input = gr.Audio(
                                 sources=["microphone"], 
                                 type="filepath", 
-                                label="Record your question"
+                                label="Record your question",
+                                streaming=False
                             )
                             voice_btn = gr.Button("🎤 Transcribe & Answer", variant="primary")
 
