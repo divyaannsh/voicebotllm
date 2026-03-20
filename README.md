@@ -3,7 +3,7 @@
 Ask questions from your documents using voice or text and get instant spoken replies. Powered by **Groq (Whisper + LLaMA 3.1)**, **LangChain**, and **FAISS**.
 
 ## 🚀 Demo
-You can try the live demo here (expires in 1 week): [Live Demo](https://6fcb02a10daeface2c.gradio.live)
+You can try the live demo here (expires in 1 week): [Live Demo](https://45ee43a8309b222985.gradio.live)
 
 ## ✨ Features
 - **Voice-to-Voice RAG**: Speak your question and hear the answer.
